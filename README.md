@@ -1,5 +1,7 @@
 # Ekart Flow
 
+![Ekart Flow for Android — illustrated preview of a demo shipment in transit](docs/ekart-flow.png)
+
 An independent Android shipment tracker for Ekart. This project is unaffiliated with Ekart or Flipkart.
 
 [Download the latest APK](https://github.com/ybhanuprakash415-hash/Ekart-Flow/releases/latest) · [Report a problem](https://github.com/ybhanuprakash415-hash/Ekart-Flow/issues/new)
