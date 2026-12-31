@@ -9,7 +9,7 @@ android {
  compileOptions { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 }
  namespace="flow.ekart"
  compileSdk=35
- defaultConfig { applicationId="flow.ekart"; minSdk=26; targetSdk=35; versionCode=3; versionName="1.2" }
+ defaultConfig { applicationId="flow.ekart"; minSdk=26; targetSdk=35; versionCode=4; versionName="1.3" }
  buildFeatures { compose=true; buildConfig=true }
  buildTypes { getByName("release") { signingConfig=signingConfigs.getByName("debug") } }
 }

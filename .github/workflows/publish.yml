@@ -2,7 +2,7 @@ name: Attach verified Android package
 on:
   push:
     branches: [main]
-    paths: ['releases/Ekart-Flow-1.2.apk']
+    paths: ['releases/Ekart-Flow-1.3.apk']
   workflow_dispatch:
 permissions:
   contents: write
@@ -10,13 +10,13 @@ jobs:
   attach:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Check package and attach to draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo '4f52e4b3353e891065b7da3d021defcb5c44dd89759c24d8d3525d6174a76554  releases/Ekart-Flow-1.2.apk' | sha256sum -c -
-          test "$(gh release view v1.2 --json isDraft -q .isDraft)" = true
-          gh release upload v1.2 releases/Ekart-Flow-1.2.apk
+          echo 'a05e636fe049580fa3d83e630208bb495d8b5e163a39f7f47576b7764a4fb5ec  releases/Ekart-Flow-1.3.apk' | sha256sum -c -
+          test "$(gh release view v1.3 --json isDraft -q .isDraft)" = true
+          gh release upload v1.3 releases/Ekart-Flow-1.3.apk

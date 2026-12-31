@@ -1,7 +1,8 @@
-## Ekart Flow 1.2
+## Ekart Flow 1.3
 
-- Check for new stable releases quietly while using Ekart Flow. Review what's new and choose whether to download before Android asks for installation confirmation.
-- Report a problem from Settings → Diagnostics & logs. Review the short technical summary before opening a public GitHub issue draft.
-- Keep your existing parcels, activity and preferences when upgrading from the original signed 1.0 or 1.1 APK.
+- A fresh My deliveries screen with navy headings, a cool light background, and rounded sky-blue shipment cards.
+- An orange-and-blue truck with moving wheels, clouds, and a dashed road. The illustration follows your animation preference.
+- A centered delivery status with the tracking ID above it. The details panel keeps the original dispatch message, location, event time, progress, ETA and sync information together.
+- A matching night palette for dark mode.
 
-The system may ask you to allow installs from Ekart Flow for future upgrades. Only allow installation when you have chosen to install a release. Background checks are best effort and may be delayed.
+Install over version 1.2 to keep saved shipments and preferences. No new permissions are required.

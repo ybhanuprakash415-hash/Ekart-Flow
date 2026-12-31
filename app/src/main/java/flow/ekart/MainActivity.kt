@@ -4,7 +4,6 @@ import android.animation.ValueAnimator
 import android.app.Application
 import android.content.*
 import android.content.ClipboardManager
-import androidx.compose.ui.draw.clip
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.Uri
@@ -22,6 +21,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.unit.*
@@ -119,17 +119,17 @@ fun App(model: Model) {
         if (dark)
             darkColorScheme(
                 primary = Color(0xFF90B8FF),
-                surface = Color(0xFF20242F),
+                surface = Color(0xFF12223A),
                 surfaceVariant = Color(0xFF233452),
-                background = Color(0xFF11141B),
+                background = Color(0xFF091424),
             )
         else
             lightColorScheme(
                 primary = blue,
                 surface = Color.White,
-                onSurface = Color(0xFF171B24),
-                surfaceVariant = Color(0xFFDFECFF),
-                background = Color(0xFFF0F2F7),
+                onSurface = Color(0xFF071B43),
+                surfaceVariant = Color(0xFFDCEEFF),
+                background = Color(0xFFF5F8FF),
             )
     val time by
         produceState(now()) {
@@ -175,25 +175,22 @@ fun App(model: Model) {
                         Column(
                             Modifier.fillMaxSize()
                                 .verticalScroll(rememberScrollState())
-                                .padding(horizontal = 20.dp, vertical = 8.dp),
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             when (route) {
                                 "Home" -> {
-                                    Heading("My deliveries", "Your parcels, always in sight.")
+                                    Heading("My deliveries")
                                     if (l.parcels.isEmpty()) {
-                                        Panel {
-                                            Box(
-                                                Modifier.fillMaxWidth(),
-                                                contentAlignment = Alignment.Center,
-                                            ) {
-                                                FloatIcon("📦")
-                                            }
-                                            Action("📦 Add shipment", true) { go("Track") }
-                                        }
+                                        DeliveryCard(null, true) { go("Track") }
+                                        Label(
+                                            "Enter one or more Ekart tracking IDs to get started.",
+                                            15,
+                                            muted,
+                                        )
+                                        Action("📦 Add shipment", true) { go("Track") }
                                     } else {
-                                        if(l.parcels.any { it.latest?.icon=="🏡" }) Action("🗑️ Clear delivered shipments"){ confirm="Clear delivered shipments" }
-l.parcels.forEach { r ->
+                                        l.parcels.forEach { r ->
                                             key(r.id) { Tile(r, p, time, busy) { go(r.id) } }
                                         }
                                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -212,7 +209,7 @@ l.parcels.forEach { r ->
                                                 Label("Last live sync", 13, muted)
                                             }
                                         }
-                                        
+
                                         Label(
                                             "Next check • " +
                                                 (seconds?.let { "${it/60}m ${it%60}s" }
@@ -225,10 +222,17 @@ l.parcels.forEach { r ->
                                         if (l.blockedUntil > time)
                                             Label("Retry after ${stamp(l.blockedUntil)}")
                                         Label(backgroundInfo(p), 13, muted)
+                                        if (l.parcels.any { it.latest?.icon == "🏡" })
+                                            Action("🗑️ Clear delivered shipments") {
+                                                confirm = "Clear delivered shipments"
+                                            }
                                     }
                                 }
                                 "Track" -> {
-                                    Heading("Add shipment", "Paste one or more IDs separated by spaces, commas or new lines.")
+                                    Heading(
+                                        "Add shipment",
+                                        "Paste one or more IDs separated by spaces, commas or new lines.",
+                                    )
                                     var id by rememberSaveable { mutableStateOf("") }
                                     var name by rememberSaveable { mutableStateOf("") }
                                     var error by remember { mutableStateOf("") }
@@ -264,24 +268,47 @@ l.parcels.forEach { r ->
                                             Text("📋 Paste from clipboard")
                                         }
                                         val ids = trackingIds(id)
-val fresh = ids.filter { candidate -> l.parcels.none { it.id == candidate } }
-if(ids.size>1) Label("New IDs • "+fresh.size+"   Already tracked • "+(ids.size-fresh.size),13,muted)
-if(ids.size<=1) OutlinedTextField(
-name,
-                                            { name = it.take(60) },
-                                            Modifier.fillMaxWidth(),
-                                            singleLine = true,
-                                            label = { Text("Nickname (optional)") },
-                                            shape = shape(16),
-                                        )
+                                        val fresh =
+                                            ids.filter { candidate ->
+                                                l.parcels.none { it.id == candidate }
+                                            }
+                                        if (ids.size > 1)
+                                            Label(
+                                                "New IDs • " +
+                                                    fresh.size +
+                                                    "   Already tracked • " +
+                                                    (ids.size - fresh.size),
+                                                13,
+                                                muted,
+                                            )
+                                        if (ids.size <= 1)
+                                            OutlinedTextField(
+                                                name,
+                                                { name = it.take(60) },
+                                                Modifier.fillMaxWidth(),
+                                                singleLine = true,
+                                                label = { Text("Nickname (optional)") },
+                                                shape = shape(16),
+                                            )
                                         if (error != "") Label(error, 14, Color(0xFFD64545))
                                         Action("🚀 Start tracking", true) {
                                             when {
-                                                ids.isEmpty() || ids.any { !valid(it) } -> error = "Each ID must have 5–40 letters or digits."
-fresh.isEmpty() -> error = "Already tracking these IDs."
+                                                ids.isEmpty() || ids.any { !valid(it) } ->
+                                                    error =
+                                                        "Each ID must have 5–40 letters or digits."
+                                                fresh.isEmpty() ->
+                                                    error = "Already tracking these IDs."
                                                 else -> {
                                                     if (p.notices) permission()
-                                                    app.add(fresh.map { Parcel(it, if(ids.size==1) name.trim() else "") })
+                                                    app.add(
+                                                        fresh.map {
+                                                            Parcel(
+                                                                it,
+                                                                if (ids.size == 1) name.trim()
+                                                                else "",
+                                                            )
+                                                        }
+                                                    )
                                                     go("Home")
                                                 }
                                             }
@@ -495,12 +522,18 @@ fresh.isEmpty() -> error = "Already tracking these IDs."
                         }
                     }
                 }
-                if(route=="Home" && l.parcels.isNotEmpty()){
-Box(Modifier.padding(horizontal=20.dp)){
-Action(if (busy=="") "🔄 Refresh shipments" else "🔄 Checking…",true,busy==""){app.refresh()}
-}
-}
-if (route in tabs) {
+                if (route == "Home" && l.parcels.isNotEmpty()) {
+                    Box(Modifier.padding(horizontal = 20.dp)) {
+                        Action(
+                            if (busy == "") "🔄 Refresh shipments" else "🔄 Checking…",
+                            true,
+                            busy == "",
+                        ) {
+                            app.refresh()
+                        }
+                    }
+                }
+                if (route in tabs) {
                     val feedback = LocalHapticFeedback.current
                     Row(
                         Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
@@ -545,14 +578,22 @@ if (route in tabs) {
                 AlertDialog(
                     onDismissRequest = { confirm = "" },
                     title = { Text("$confirm?") },
-text = {Text(when(confirm){
-"Clear delivered shipments" -> "Remove all delivered parcels and their activity. Other parcels will stay."
-"Clear history" -> "Clear notification history only. Your parcels and timelines will stay."
-else -> "Remove this parcel and its activity from this device."
-})},
+                    text = {
+                        Text(
+                            when (confirm) {
+                                "Clear delivered shipments" ->
+                                    "Remove all delivered parcels and their activity. Other parcels will stay."
+                                "Clear history" ->
+                                    "Clear notification history only. Your parcels and timelines will stay."
+                                else -> "Remove this parcel and its activity from this device."
+                            }
+                        )
+                    },
                     confirmButton = {
                         TextButton({
-                            if(confirm=="Clear delivered shipments") app.edit { it.clearDelivered() } else if (confirm == "Clear history")
+                            if (confirm == "Clear delivered shipments")
+                                app.edit { it.clearDelivered() }
+                            else if (confirm == "Clear history")
                                 app.edit { it.copy(alerts = emptyList()) }
                             else {
                                 val removed = route

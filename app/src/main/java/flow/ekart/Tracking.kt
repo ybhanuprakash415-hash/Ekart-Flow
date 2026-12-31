@@ -31,6 +31,7 @@ data class Event(val date: Long, val statusDetails: String, val city: String? = 
                 Regex("delay|exception|failed|undeliver|cancel|unsuccess", RegexOption.IGNORE_CASE)
                     .containsMatchIn(status) -> "⚠️"
                 status.contains("out for delivery", true) -> "🛵"
+                status.startsWith("Dispatched", true) -> "🚚"
                 status.contains("created", true) -> "📝"
                 status.contains("pick", true) -> "📦"
                 status.contains("destination", true) -> "📍"

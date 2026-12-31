@@ -166,28 +166,47 @@ fun trackingIds(input: String) =
 
 fun Ledger.clearDelivered(): Ledger {
     val done = parcels.filter { it.latest?.icon == "🏡" }.map { it.id }.toSet()
-    return copy(parcels = parcels.filterNot { it.id in done }, alerts = alerts.filterNot { it.id in done })
+    return copy(
+        parcels = parcels.filterNot { it.id in done },
+        alerts = alerts.filterNot { it.id in done },
+    )
 }
 
-val Event.attemptFailed get() = Regex("unsuccessful undelivered|delivery attempt failed|failed delivery|delivery unsuccessful",RegexOption.IGNORE_CASE).containsMatchIn(status)
-val Event.missingDate get() = Regex("""(?i)rescheduled\s+to\s*:\s*_*dd[-/]mm[-/]yy(?:yy)?_*""").containsMatchIn(status)
-val Event.headline get() = if (attemptFailed && missingDate) "Delivery attempt unsuccessful" else status
+val Event.attemptFailed
+    get() =
+        Regex(
+                "unsuccessful undelivered|delivery attempt failed|failed delivery|delivery unsuccessful",
+                RegexOption.IGNORE_CASE,
+            )
+            .containsMatchIn(status)
+val Event.missingDate
+    get() =
+        Regex("""(?i)rescheduled\s+to\s*:\s*_*dd[-/]mm[-/]yy(?:yy)?_*""").containsMatchIn(status)
+val Event.headline
+    get() = if (attemptFailed && missingDate) "Delivery attempt unsuccessful" else status
 
-fun Parcel.deliveryText(time:Long):String? {
-    if(latest?.icon=="🏡") return null
-    if(eta!=null && eta>=time && eta>=(latest?.date?:0)) return "Estimated delivery • ${stamp(eta)}"
-    if(latest?.missingDate==true) return "New delivery date pending"
-    return if(eta!=null) "Updated estimate pending" else null
+fun Parcel.deliveryText(time: Long): String? {
+    if (latest?.icon == "🏡") return null
+    if (eta != null && eta >= time && eta >= (latest?.date ?: 0))
+        return "Estimated delivery • ${stamp(eta)}"
+    if (latest?.missingDate == true) return "New delivery date pending"
+    return if (eta != null) "Updated estimate pending" else null
 }
 
-fun Parcel.progressStage():Int {
-    if(latest?.icon=="🏡") return 4
+fun Parcel.progressStage(): Int {
+    if (latest?.icon == "🏡") return 4
     return events.maxOfOrNull {
         when {
-            it.icon=="🛵" || it.attemptFailed -> 3
-            it.icon=="🚚" || it.icon=="📍" -> 2
-            it.icon=="🏭" -> 1
+            it.icon == "🛵" || it.attemptFailed -> 3
+            it.icon == "🚚" || it.icon == "📍" -> 2
+            it.icon == "🏭" -> 1
             else -> 0
         }
     } ?: 0
+}
+
+fun Parcel.cardTitle(): String {
+    val event = latest ?: return "Awaiting verification"
+    return if (event.status.startsWith("Dispatched", true) && event.icon == "🚚") "In transit"
+    else event.headline
 }
